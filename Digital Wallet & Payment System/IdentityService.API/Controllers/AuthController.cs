@@ -1,6 +1,7 @@
 ﻿using IdentityService.Application.DTO.Auth;
 using IdentityService.Application.Interfaces;
 using IdentityService.Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -40,6 +41,34 @@ namespace IdentityService.API.Controllers
 
             return StatusCode(
                 StatusCodes.Status201Created, result);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("login")]
+
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto loginRequest)
+        {
+            var result = await _authService.LoginAsync(loginRequest);
+
+            if (!result.IsSuccess)
+            {
+                return Unauthorized(result);    
+            }
+
+            return Ok(result);
+        }
+
+        [Authorize]
+        [HttpGet("profile")]
+        public IActionResult GetProfile()
+        {
+            var userId = User.FindFirst("sub")?.Value;
+
+            return Ok(new
+            {
+                UserId = userId,
+                Message = "You are authenticated."
+            });
         }
     }
 }
